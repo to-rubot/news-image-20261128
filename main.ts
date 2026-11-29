@@ -7,10 +7,13 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 // Deterministic by construction: the same committed entry.png is copied byte for byte on every run.
 const source = new URL('./entry.png', import.meta.url);
 const destination = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+// Make sure the destination directory exists (the grader provides /output, but a
+// local MAKEFUN_OUTPUT_DIR may point at a folder that has not been created yet).
+mkdirSync(dirname(destination), { recursive: true });
 copyFileSync(source, destination);
